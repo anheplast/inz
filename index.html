@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>&gt; _</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@300;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060a;--ink:#e8f1ff;--ice:#5ee7ff;--flag:#ff3d6e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden;touch-action:none}
+body{font-family:'Chivo Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+.fx{position:fixed;inset:0;pointer-events:none}
+.vig{background:radial-gradient(ellipse at center,rgba(5,6,10,0) 0%,rgba(5,6,10,.5) 62%,rgba(5,6,10,.96) 100%)}
+.crt{background:repeating-linear-gradient(to bottom,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);mix-blend-mode:overlay;animation:flick 6s steps(1) infinite}
+@keyframes flick{0%,93%,100%{opacity:1}94%{opacity:.5}96%{opacity:.9}}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top,0px) 14px env(safe-area-inset-bottom,0px)}
+.timer{position:relative;display:flex;align-items:flex-start;gap:clamp(.25rem,1.6vw,1.2rem)}
+.timer::before{content:"";position:absolute;inset:-60px -40px;background:radial-gradient(ellipse at center,rgba(5,6,10,.88) 0%,rgba(5,6,10,.6) 50%,transparent 75%);z-index:-1}
+.u{position:relative;display:flex;justify-content:center}
+.n{font-weight:700;font-size:clamp(2.3rem,11.5vw,7rem);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink);text-shadow:0 0 22px rgba(94,231,255,.45),0 0 2px rgba(94,231,255,.8)}
+.l{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:.8rem;white-space:nowrap;min-height:1em;font-family:'Share Tech Mono',monospace;font-size:clamp(.6rem,2.4vw,.8rem);letter-spacing:.2em;color:rgba(94,231,255,.55)}
+.x{color:var(--flag)}
+.scr{text-shadow:2px 0 rgba(255,61,110,.55),-2px 0 rgba(94,231,255,.55)}
+.c{font-weight:300;font-size:clamp(2.3rem,11.5vw,7rem);line-height:1;color:rgba(94,231,255,.5);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.tick{animation:tk .18s ease-out}
+@keyframes tk{from{opacity:.35;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.glitch .n{animation:gl .35s steps(2) 1}
+@keyframes gl{
+0%{transform:translate(0);text-shadow:3px 0 var(--flag),-3px 0 var(--ice)}
+25%{transform:translate(-4px,1px);text-shadow:-4px 0 var(--flag),4px 0 var(--ice);clip-path:inset(10% 0 55% 0)}
+50%{transform:translate(5px,-1px);text-shadow:4px 0 var(--flag),-4px 0 var(--ice);clip-path:inset(55% 0 10% 0)}
+75%{transform:translate(-2px,0);clip-path:inset(0)}
+100%{transform:none}}
+.done .n{color:var(--ice)}
+@media (prefers-reduced-motion:reduce){.crt,.c,.tick,.glitch .n{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="fx vig"></div>
+<div class="fx crt"></div>
+<main>
+  <div class="timer" id="timer" role="timer" aria-live="off">
+    <div class="u"><div class="n" id="d">00</div><div class="l">days</div></div>
+    <div class="c">:</div>
+    <div class="u"><div class="n" id="h">00</div><div class="l">hours</div></div>
+    <div class="c">:</div>
+    <div class="u"><div class="n" id="m">00</div><div class="l">min</div></div>
+    <div class="c">:</div>
+    <div class="u"><div class="n" id="s">00</div><div class="l">sec</div></div>
+  </div>
+</main>
+<script>
+// Fecha objetivo (hora local de quien visita): año, mes (0 = enero), día
+const TARGET = new Date(2027, 0, 1, 0, 0, 0);
+
+/* ---------- Cuenta regresiva ---------- */
+const el = {d:d, h:h, m:m, s:s}, timer = document.getElementById('timer');
+const pad = n => String(n).padStart(2, '0');
+function tick(){
+  const t = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
+  const v = {d:Math.floor(t/86400), h:Math.floor(t%86400/3600), m:Math.floor(t%3600/60), s:t%60};
+  for (const k in v){
+    const txt = pad(v[k]);
+    if (!el[k].lock && el[k].textContent !== txt){
+      el[k].textContent = txt;
+      el[k].classList.remove('tick'); void el[k].offsetWidth; el[k].classList.add('tick');
+    }
+  }
+  document.body.classList.toggle('done', t === 0);
+}
+tick(); setInterval(tick, 250);
+(function glitch(){
+  setTimeout(() => {
+    timer.classList.add('glitch');
+    setTimeout(() => timer.classList.remove('glitch'), 380);
+    glitch();
+  }, 3500 + Math.random() * 4500);
+})();
+
+/* ---------- Fondo: desensamblador vivo ---------- */
+const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const OPS = ['push rbp','mov rbp, rsp','sub rsp, 0x40','xor eax, eax','mov eax, [rbp-0x14]','lea rdi, [rip+0x2e7a]','call 0x401136','call strcmp','call ptrace','cmp eax, 0x539','test eax, eax','jne 0x40118b','je 0x4011a2','jmp 0x4011d0','mov edi, eax','add rsp, 0x40','pop rbp','ret','nop','shl eax, 3','ror edx, 0xd','xor al, 0x5a','mov byte [rdx], al','call IsDebuggerPresent','syscall','int3','leave','movzx eax, byte [rdi]','imul eax, 0x1f','mov rax, fs:0x28'];
+const NOTE = ['; check_license','; anti_debug','; decrypt_payload','; XOR key = 0x5a','; strcmp(pw, input)','; ptrace(TRACEME)','; vuln: strcpy','; hook_entry','; stack canary'];
+const hx = (n, l) => n.toString(16).padStart(l, '0'), r = n => Math.random() * n | 0;
+function line(a){
+  const flag = Math.random() < .06;
+  if (flag) return {a, flag, t:'0x' + hx(a, 8) + '  ' + ' '.repeat(16) + ' ' + NOTE[r(NOTE.length)]};
+  let by = ''; for (let i = 0, n = 2 + r(4); i < n; i++) by += hx(r(256), 2) + ' ';
+  return {a, flag, t:'0x' + hx(a, 8) + '  ' + by.padEnd(16) + ' ' + OPS[r(OPS.length)]};
+}
+let W, H, FS, LH, cols = [], mx = 0, my = 0, lastMove = -1e9;
+function layout(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  FS = W < 600 ? 10 : 12; LH = FS * 1.55;
+  cx.font = FS + 'px "Share Tech Mono",monospace';
+  const cw = cx.measureText('0'.repeat(54)).width + 28, n = Math.max(1, Math.round(W / cw));
+  const rows = Math.ceil(H / LH) + 2; cols = [];
+  for (let i = 0; i < n; i++){
+    let a = 0x401000 + r(0x8000); const ls = [];
+    for (let j = 0; j < rows; j++){ ls.push(line(a)); a += 1 + r(5); }
+    cols.push({x:i * (W / n) + 12, off:0, sp:.1 + Math.random() * .4, ls});
+  }
+}
+addEventListener('resize', layout); layout();
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; lastMove = performance.now(); });
+
+const t0 = performance.now();
+function frame(now){
+  const t = (now - t0) / 1000;
+  cx.clearRect(0, 0, W, H); cx.font = FS + 'px "Share Tech Mono",monospace'; cx.textBaseline = 'top';
+  const manual = now - lastMove < 3000;
+  const lx = manual ? mx : W * (.5 + .38 * Math.sin(t * .45)), ly = manual ? my : H * (.5 + .36 * Math.sin(t * .31 + 1));
+  const sy = still ? H * .5 : (t * 90) % (H + 300) - 150, R = Math.min(Math.max(W, H) * .5, 520);
+  const g = cx.createRadialGradient(lx, ly, 0, lx, ly, R);
+  g.addColorStop(0, 'rgba(94,231,255,.09)'); g.addColorStop(1, 'rgba(94,231,255,0)');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  for (const c of cols){
+    if (!still){
+      c.off += c.sp;
+      if (c.off >= LH){ c.off -= LH; c.ls.shift(); c.ls.push(line(c.ls[c.ls.length - 1].a + 1 + r(5))); }
+    }
+    for (let j = 0; j < c.ls.length; j++){
+      const L = c.ls[j], y = j * LH - c.off, dx = c.x + 170 - lx, dy = y - ly;
+      let k = Math.max(0, 1 - Math.hypot(dx, dy) / R); k *= k;
+      const sd = y - sy, s = Math.exp(-sd * sd / 1600), a = Math.min(1, .11 + k * .8 + s * .55);
+      cx.fillStyle = L.flag
+        ? `rgba(255,61,110,${Math.min(1, a * 1.5)})`
+        : `rgba(${94 + s * 150 | 0},${231 + s * 20 | 0},255,${a})`;
+      cx.fillText(L.t, c.x, y);
+    }
+  }
+  const sg = cx.createLinearGradient(0, sy - 2, 0, sy + 2);
+  sg.addColorStop(0, 'rgba(94,231,255,0)'); sg.addColorStop(.5, 'rgba(94,231,255,.35)'); sg.addColorStop(1, 'rgba(94,231,255,0)');
+  cx.fillStyle = sg; cx.fillRect(0, sy - 2, W, 4);
+  if (!still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Decode / scramble de texto ---------- */
+const POOL = 'アイウエオカキクケコサシスセソ01/\\{}[]#$%=+*?ДЖЩЯΩΣ░▒▓', HEXP = '0123456789ABCDEF#%/';
+function scramble(node, to, pool, done){
+  const from = node.textContent, n = Math.max(from.length, to.length), q = [];
+  for (let i = 0; i < n; i++){
+    const s = r(12);
+    q.push({f:from[i] || '', t:to[i] || '', s, e:s + 12 + r(14)});
+  }
+  let f = 0; clearInterval(node._iv); node.classList.add('scr');
+  node._iv = setInterval(() => {
+    let out = '', fin = 0;
+    for (const c of q){
+      if (f >= c.e){ fin++; out += c.t; }
+      else if (f >= c.s){
+        if (!c.x || Math.random() < .25) c.x = pool[r(pool.length)];
+        out += '<span class="x">' + c.x + '</span>';
+      } else out += c.f;
+    }
+    node.innerHTML = out;
+    if (fin === n){ clearInterval(node._iv); node.classList.remove('scr'); node.textContent = to; if (done) done(); }
+    f++;
+  }, 70);
+}
+const LANG = [
+  ['days','hours','min','sec'], ['días','horas','min','seg'], ['日','時間','分','秒'],
+  ['jours','heures','min','sec'], ['дней','часов','мин','сек'], ['tage','std','min','sek'],
+  ['天','小时','分','秒'], ['giorni','ore','min','sec'], ['일','시간','분','초']
+];
+const labels = [...document.querySelectorAll('.l')]; let li = 0;
+setInterval(() => {
+  li = (li + 1) % LANG.length;
+  labels.forEach((n, i) => setTimeout(() => still ? (n.textContent = LANG[li][i]) : scramble(n, LANG[li][i], POOL), i * 220));
+}, 6000);
+if (!still){
+  for (const k in el){
+    const to = el[k].textContent; el[k].lock = true; el[k].textContent = '';
+    setTimeout(() => scramble(el[k], to, HEXP, () => { el[k].lock = false; }), 300 + 150 * 'dhms'.indexOf(k));
+  }
+}
+</script>
+</body>
+</html>
